@@ -1,0 +1,21 @@
+---
+layout: post
+title: UEFI booting on the ASUS P8Z68-V PRO/GEN3
+---
+So, about that post I owed y'all.<!--more--><br><br>
+A few months ago I made another post about the FireWire non-capabilities of the ASUS P8Z68-V PRO/GEN3. Since then, I have decommissioned that board (since I bought a newer computer and I don't want another shitbox filling up space in my house), without having ever had the chance to have working FireWire.<br><br>
+But this is not the only problem this shitbox has. <br><br>
+ASUS botched this board so bad in the firmware department that it has several pretty bad issues:
+<ul>
+  <li> The ASUS overclock tools kinda suck and sometimes fail to use the full bus clock of the memory
+  <li> The ASUS overclock tools kinda suck and sometimes the memory autodetect stuff (they call it "MemOK!") craps its pants and soft bricks your machine and the only way to "fix" it is to reset the CMOS
+  <li> They have left <a href="/assets/imgs/posts/asus-acpi-bug.jpg">ACPI configuration bugs</a> in production BIOSes (<a href="https://github.com/Zephkek/Asus-ROG-Aml-Deep-Dive" target="_blank">again</a>)
+  <li> On my board, the iGPU doesn't work. For some reason. It's not even mentioned in the BIOS settings. Which is weird, given that the <a href="https://www.intel.com/content/www/us/en/products/sku/52210/intel-core-i52500k-processor-6m-cache-up-to-3-70-ghz/specifications.html">i5-2500K</a> that it's installed in the board should have it.<br>Moving on...
+  <li> The main problem with this board: UEFI sucks here!
+</ul>
+There is no setting to turn UEFI mode off or on, so you'd never guess there is UEFI support unless you look the board up online or read the not very clear manual. <b>The firmware "turns on" UEFI mode when it detects that a boot medium is set up for UEFI boot.</b> Why? What the fuck? Who makes bullshit like this??? Why????<br><br>
+The problem is that Windows (and more than one Linux distro) is set up for <i>both</i> UEFI <i>and</i> CSM/BIOS boot to have the widest compatibility possible, so the firmware kinda doesn't do this detection thing very well. Yes, I installed Fedora in CSM mode and ran it in this mode <i>for several months.</i> I have not noticed a difference, which I think is kind of the whole point of the BIOS to UEFI transition, but still, what the fuck. Asus really dropped the ball on this one.<br><br>
+TL:DR; you <i>can</i> use UEFI on this board, but you wouldn't want to. Just get a better one.
+<h5>
+By the way: there is at least one <a href="https://winraid.level1techs.com/t/offer-asus-p8z68-v-pro-gen3-bios-uefi-v3802-nvme-mod/36522" target="_blank">modded BIOS</a> that is supposed to fix most of these problems and add new features (such as NVMe boot if you have a PCIe NVMe controller), but I haven't tried since I'm not a fan of risking a brick and I don't own an EEPROM programmer to unbrick the board.
+</h5>
