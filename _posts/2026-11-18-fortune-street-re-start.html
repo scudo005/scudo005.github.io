@@ -9,12 +9,14 @@ In order to make Ghidra capable of dealing with .dol executables, you need the a
 
 <h3>Importing symbols</h3>
 
+First thing first: I am on Ghidra 12.1. From Ghidra 12.2 onwards, the NSA reworked the Python scripting completely, moving away from Jython and towards their own library (PyGhidra), which runs on Python 3.x and not Python 2.x (therefore updating to the current decade). <b>They also removed support to all Jython scripts and removed the old Jython scripts from the released package</b>, so what I'm telling you here applies <b>only to Ghidra 12.1</b>. You have been warned.<br><br>
+
 The game uses Nintendo's relocatable sections format, and on all versions it also ships <i>two</i> symbol maps: one is called <code>main.sel</code>, which uses the SEL file format (of which I'm not sure if it was made by Nintendo or by Metrowerks, since they provided the PowerPC compiler toolset to Nintendo), and the second is called <code>homebutton.rso</code>, which contains a bunch of other maybe unused symbols and is maybe in a different format, but I haven't checked that file yet.<br><br>
 
 There is <a href="https://github.com/Megazig/WiiTools/blob/master/PythonTools/sel_parser.py">a Python 2 script</a> to extract the data out of the proprietary SEL file; to run it, you have to spin up a Python 2.7 Docker container and run it from there:<br><br>
 <pre>
 docker run --rm -it -v "$(pwd):/work" python:2.7-slim bash
-python /work/sel_parser.py main.sel > sym.txt
+python /work/sel_parser.py /work/main.sel > /work/sym.txt
 </pre><br>
 The resulting output will be in this format:<br><br>
 <pre>
@@ -55,14 +57,15 @@ StrOffset: 00085598 - Address: 003035e8 - Section: 00000002 - ElfHash: 00007a7e 
 StrOffset: 00036c88 - Address: 000aeaec - Section: 00000002 - ElfHash: 0000ba49 - ShopPay__Q24Game9GameCharaFi
 StrOffset: 0005172b - Address: 001652b8 - Section: 00000002 - ElfHash: 0000c8f9 - IsOn__Q24Game13OpenCloseBaseFiiPi
 </pre><br><br>
-As you can see, this outputs physical addresses with their section. This is not very useful, so I slopped up <a href="/assets/other/convert_sel_to_ghidra.py">a script</a> to convert it to Ghidra's own format and automatically import all symbols. (Reminder to start Ghidra in Python mode.) Some symbols are skipped because they reference inexistent memory addresses, and some symbol names are truncated to deal with Ghidra's 2000 character limit for symbol names. (yes, this is a thing, apparently.). (Also, the script may output text directly, I redirected stdout and I haven't checked if it can write directly to a file and in which format it does write to a file.)
+As you can see, this outputs physical addresses with their section. This is not very useful, so I did AI generate <a href="/assets/other/ImportSelSymbols.py">a script</a> to convert it to Ghidra's own format and automatically import all symbols. (Reminder to start Ghidra in Python mode.) Some symbols are skipped because they reference inexistent memory addresses, and some symbol names are truncated to deal with Ghidra's 2000 character limit for symbol names. (yes, this is a thing, apparently.). (Also, the script may output text directly, I redirected stdout and I haven't checked if it can write directly to a file and in which format it does write to a file.)<br><br>
+Reminder: to run a script in Ghidra, you have to use the Script Manager, and you can find it in the Window menu bar. You have to create a script with the name of the script you downloaded from here and copy-paste the file contents in the script editor that opens to the side.
 
 <h3>Demangling symbols</h3>
 
 Now that you have most of your symbols imported, they will be mangled (because you may have overloaded functions and this will distinguish every unique symbol in your code); to do this, you may install <a href="https://github.com/npjg/Ghidra-CodeWarriorDemangler">this extension.</a><br><br>
 This is a fork of another extension (that hasn't been updated in 5 years) so it can work with the current latest version of Ghidra (12.1), but you need it to compile it yourself. Luckily there is a conveniently provided <code>build.sh</code>.<br><br>
 Not all symbols will be demangled, especially really long ones, but most of the work should have been done by this point.<br><br>
-Of course, given my amazing luck with computers, the extension didn't work correctly, so I slopped up <a href="/assets/other/DemangleCodewarrior.py">another script</a> to demangle symbols for me.
+Of course, given my amazing luck with computers, the extension didn't work correctly, so I did AI generate <a href="/assets/other/DemangleCodewarrior.py">another script</a> to demangle symbols for me.
 
 <h3>Some discoveries I found</h3>
 
@@ -95,5 +98,5 @@ Of course, given my amazing luck with computers, the extension didn't work corre
 		<a href="/assets/imgs/posts/bs_bt.jpg"><img src="/assets/imgs/posts/bs_bt_small.webp" alt="a screenshot of ghidra showing strings related to mice movement and unknown keyboard scan codes" class="body-photo"></a>
 	</div>
 </div><br>
-By the way: I would love to have non AI slop scripts on the site. If you know anything about Ghidra scripting, I'd love to talk with you and publish human-made scripts instead.
+By the way: I would love to have non AI scripts on the site. If you know anything about Ghidra scripting, I'd love to talk with you and publish human-made scripts instead.
 </ol>

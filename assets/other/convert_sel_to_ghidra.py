@@ -90,7 +90,7 @@ def convert(input_path, output_path, output_typed_path=None):
 
     print(f"Converted {len(results)} symbols")
     if unmapped_sections:
-        print("WARNING - Unmapped sections found (check Memory Map in Ghidra:")
+        print("WARNING - Unmapped sections found (check Memory Map in Ghidra):")
         for sec_id, count in sorted(unmapped_sections.items()):
             print(f"  Section 0x{sec_id:08x} ({sec_id}): {count} symbols skipped")
 
